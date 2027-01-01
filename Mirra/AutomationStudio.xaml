@@ -1,0 +1,265 @@
+<Window x:Class="Mirra.AutomationStudio" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:ae="http://icsharpcode.net/sharpdevelop/avalonedit"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:ClassModifier="internal" Title="Tự động hóa  ·  Mirra"
+        Width="1260" Height="830" MinWidth="860" MinHeight="530" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Ink}" FontSize="14"
+        FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True" PreviewKeyDown="Keys">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Theme.xaml"/></ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid Margin="16,12,16,14" Background="{DynamicResource CanvasBrush}">
+    <Grid.Resources>
+      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Padding" Value="10,0"/><Setter Property="Height" Value="36"/>
+        <Setter Property="Margin" Value="2"/><Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+        <Style.Triggers>
+          <Trigger Property="Tag" Value="selected">
+            <Setter Property="Background" Value="{DynamicResource Active}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+      <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Padding" Value="8,6"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="Glyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="16"/><Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="SideScroll" TargetType="ScrollViewer">
+        <Style.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource SlimVerticalBar}"/></Style.Resources>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+      </Style>
+      <Style x:Key="RoundInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
+        <Setter Property="Template">
+          <Setter.Value><ControlTemplate TargetType="TextBox">
+            <Border x:Name="Frame" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Background="{TemplateBinding Background}">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="2"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate></Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="14"/><Setter Property="CornerRadius" Value="14"/>
+      </Style>
+    </Grid.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+      <RowDefinition x:Name="DividerRow" Height="6"/><RowDefinition x:Name="LogRow" Height="106" MinHeight="80"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <StackPanel x:Name="Files" Orientation="Horizontal">
+          <Button Content="Mới" Click="NewProject" Background="Transparent"/>
+          <Button Content="Mở" Click="OpenProject" Background="Transparent"/>
+          <Button Click="SaveProject" ToolTip="Lưu cả Blueprint, TypeScript và ảnh mẫu · Ctrl+S" Background="{DynamicResource EditBackground}" Foreground="{DynamicResource Blue}">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE74E;"/><TextBlock Margin="7,0,0,0" Text="Lưu thành…"/></StackPanel>
+          </Button>
+        </StackPanel>
+        <Border Width="1" Height="22" Background="{DynamicResource Line}" Margin="10,0"/>
+        <Button Content="■   Dừng" x:Name="Stop" Click="Cancel" IsEnabled="False" ToolTip="Esc"
+                Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerSurface}"/>
+        <Button x:Name="Play" Click="Run" Style="{StaticResource Primary}" FontSize="14" Height="38"
+                Margin="4,0,0,0" Padding="16,0" ToolTip="F5" ToolTipService.ShowOnDisabled="True"/>
+      </StackPanel>
+      <Border Background="{DynamicResource Brand}" Width="40" Height="40" CornerRadius="13" Margin="0,0,12,0">
+        <Viewbox Width="25" Height="25">
+          <Canvas Width="24" Height="24">
+            <Path Stroke="#A5FFEA" StrokeThickness="1.8" Data="M5 7 V17 H13 M8 5 H18 V10"/>
+            <Rectangle Canvas.Left="1" Canvas.Top="1" Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="White"/>
+            <Rectangle Canvas.Left="12" Canvas.Top="13" Width="10" Height="9" RadiusX="2" RadiusY="2" Fill="White"/>
+            <Ellipse Canvas.Left="15" Canvas.Top="6" Width="6" Height="6" Fill="#A5FFEA"/>
+          </Canvas>
+        </Viewbox>
+      </Border>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource Heading}" Text="Tự động hóa" FontSize="18"/>
+        <TextBlock x:Name="ProjectName" Text="Bản nháp" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </DockPanel>
+    <DockPanel Grid.Row="1" Margin="0,0,0,10">
+      <Border Background="{DynamicResource Surface}" CornerRadius="13" Padding="2" BorderThickness="1" BorderBrush="{DynamicResource Line}">
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="FlowTab" Click="Switch"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B2;"/><TextBlock Margin="7,0,0,0" Text="Blueprint"/></StackPanel></Button>
+          <Button x:Name="CodeTab" Click="Switch"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;"/><TextBlock Margin="7,0,0,0" Text="TypeScript"/></StackPanel></Button>
+          <Button x:Name="VisionTab" Click="Switch"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xEB9F;"/><TextBlock Margin="7,0,0,0" Text="Ảnh và OCR"/></StackPanel></Button>
+        </StackPanel>
+      </Border>
+      <Border DockPanel.Dock="Right" x:Name="DevicePill" VerticalAlignment="Center" Padding="12,7" CornerRadius="16" Background="{DynamicResource Subtle}">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse x:Name="DeviceDot" Width="7" Height="7" Margin="0,0,7,0" Fill="{DynamicResource Muted}"/>
+          <TextBlock x:Name="Connection" Foreground="{DynamicResource Secondary}" MaxWidth="200" TextTrimming="CharacterEllipsis" FontSize="12" FontWeight="SemiBold"/>
+        </StackPanel>
+      </Border>
+      <TextBlock x:Name="Hint" Foreground="{DynamicResource Muted}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis" Margin="14,0" FontSize="13"/>
+    </DockPanel>
+    <Grid Grid.Row="2" x:Name="Editor">
+      <Grid x:Name="Flow">
+        <Grid.ColumnDefinitions><ColumnDefinition x:Name="LibraryColumn" Width="184"/><ColumnDefinition/><ColumnDefinition x:Name="DetailsColumn" Width="230"/></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Panel}" Padding="9">
+          <ScrollViewer Style="{StaticResource SideScroll}">
+            <StackPanel x:Name="Tools">
+              <TextBlock Text="Thư viện khối" Margin="7,5,0,2" FontSize="15" FontWeight="SemiBold"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource Panel}" Margin="9,0" Padding="3">
+          <Grid>
+          <ScrollViewer x:Name="Viewport" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                        PreviewMouseWheel="Wheel" SizeChanged="ResizeBoard" PanningMode="Both" MouseMove="Pan" MouseLeftButtonUp="EndPan">
+            <Canvas x:Name="Paper" Width="5600" Height="4300" AllowDrop="True" Drop="DropBlock" MouseLeftButtonDown="ClearSelection">
+              <Canvas.LayoutTransform><ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/></Canvas.LayoutTransform>
+              <Canvas.Background>
+                <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute" Viewbox="0,0,20,20" ViewboxUnits="Absolute">
+                  <DrawingBrush.Drawing>
+                    <GeometryDrawing Brush="{DynamicResource Line}"><GeometryDrawing.Geometry>
+                      <EllipseGeometry Center="10,10" RadiusX="1.1" RadiusY="1.1"/>
+                    </GeometryDrawing.Geometry></GeometryDrawing>
+                  </DrawingBrush.Drawing>
+                </DrawingBrush>
+              </Canvas.Background>
+              <Canvas x:Name="Board" Canvas.Left="800" Canvas.Top="650">
+                <Canvas x:Name="Wires" IsHitTestVisible="False"/>
+                <Canvas x:Name="Cards"/>
+              </Canvas>
+            </Canvas>
+          </ScrollViewer>
+          <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="3">
+            <StackPanel Orientation="Horizontal">
+              <Button Content="−" Click="ZoomOut" Width="29" Height="28" FontSize="17" Padding="0" ToolTip="Thu nhỏ"/>
+              <Button x:Name="ScaleLabel" Content="100%" Click="OriginalSize" Width="52" Height="28" Padding="0" Background="Transparent" ToolTip="Về kích thước gốc"/>
+              <Button Content="+" Click="ZoomIn" Width="29" Height="28" FontSize="16" Padding="0" ToolTip="Phóng to"/>
+              <Button Click="FitAll" Width="32" Height="28" Padding="0" Background="Transparent" ToolTip="Vừa khung · Phím Home"><TextBlock Style="{StaticResource Glyph}" Text="&#xE740;"/></Button>
+              <Button Click="TogglePanels" x:Name="FocusButton" Width="32" Height="28" Padding="0" Background="Transparent" ToolTip="Ẩn hai bảng bên · F4"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;"/></Button>
+            </StackPanel>
+          </Border>
+          <TextBlock x:Name="BlockCount" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="15,0,16,23" Foreground="{DynamicResource Muted}" FontSize="12" IsHitTestVisible="False"/>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource Panel}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Thuộc tính" FontSize="15" FontWeight="SemiBold"/>
+            <Border DockPanel.Dock="Top" Height="1" Margin="0,12" Background="{DynamicResource Line}"/>
+            <ScrollViewer Style="{StaticResource SideScroll}"><StackPanel x:Name="Inspector"/></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <Grid x:Name="CodePage" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="292"/></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Panel}" Background="#121A2E" BorderThickness="0" Padding="0">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Background="#1D2841" CornerRadius="14,14,0,0" Padding="16,7">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="✓   Kiểm tra cú pháp" Click="CheckCode" Background="#314166" Foreground="#D7E7FF" Height="30"/>
+                <TextBlock Text="TS" Foreground="#78C6FF" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,9,0"/>
+                <TextBlock Text="Mirra.ts" Foreground="White" FontWeight="SemiBold"/>
+              </DockPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Bottom" x:Name="Position" Foreground="#ACBCE0" FontSize="12" HorizontalAlignment="Right" Margin="14,8"/>
+            <ae:TextEditor x:Name="Code" FontFamily="Cascadia Mono, Consolas" FontSize="15" Padding="16,15"
+                     Background="Transparent" BorderThickness="0" Foreground="#E1E8FF" ShowLineNumbers="True"
+                     LineNumbersForeground="#8497BC" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+          </DockPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource Panel}" Margin="10,0,0,0">
+          <ScrollViewer Style="{StaticResource SideScroll}">
+            <StackPanel>
+              <TextBlock Text="Chèn lệnh" FontWeight="SemiBold" FontSize="15"/>
+              <TextBlock Style="{StaticResource Small}" Margin="0,6,0,10" Text="Bấm một hàm để chèn ví dụ tại con trỏ."/>
+              <StackPanel x:Name="Snippets"/>
+              <TextBlock Style="{StaticResource Small}" Margin="0,12,0,0" Text="X, Y từ 0 đến 100%. Thời gian theo mili giây. Hai hàm tìm trả về { x, y, score } hoặc null."/>
+              <TextBlock Margin="0,10,0,0" Style="{StaticResource Small}" Text="Chạy tuần tự, không dùng import hoặc await. Chỉ chạy mã bạn tin cậy."/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+      <Grid x:Name="VisionPage" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="268"/></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Panel}" Padding="8" Background="#11182C" AllowDrop="True" Drop="DropImage">
+          <Grid>
+            <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Border Width="72" Height="72" CornerRadius="24" Background="#273659">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xEB9F;" FontSize="34" Foreground="#A2D9FF"/>
+              </Border>
+              <TextBlock Text="Chọn ảnh để nhận diện" Foreground="White" FontWeight="SemiBold" FontSize="20" HorizontalAlignment="Center" Margin="0,19,0,7"/>
+              <TextBlock Text="Kéo thả ảnh vào đây hoặc chụp từ Android." Foreground="#C2CEE9" HorizontalAlignment="Center"/>
+              <Button Content="Mở ảnh trên máy" Click="LoadFrame" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,20,0,0" Height="38" FontSize="14"/>
+            </StackPanel>
+            <Image x:Name="Preview" Stretch="Uniform"/>
+            <Canvas x:Name="Region" Background="Transparent" IsHitTestVisible="False" Cursor="Cross" MouseLeftButtonDown="BeginCrop"
+                    MouseMove="MoveCrop" MouseLeftButtonUp="FinishCrop" SizeChanged="ResetCrop">
+              <Rectangle x:Name="Box" Stroke="#54FFE0" StrokeThickness="2" Fill="#2654FFE0" Visibility="Collapsed"/>
+            </Canvas>
+          </Grid>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource Panel}" Margin="10,0,0,0">
+          <ScrollViewer Style="{StaticResource SideScroll}">
+            <StackPanel>
+              <TextBlock Text="Nguồn ảnh" FontWeight="SemiBold" FontSize="15" Margin="2,0,0,9"/>
+              <UniformGrid Columns="2"><Button x:Name="Capture" Content="Chụp màn hình" Padding="4,0" ToolTip="Chụp từ phiên chiếu USB hoặc Wi-Fi" ToolTipService.ShowOnDisabled="True" Click="Grab"/><Button Content="Mở ảnh" Click="LoadFrame"/></UniformGrid>
+              <TextBlock x:Name="RegionInfo" Style="{StaticResource Small}" Margin="2,6" Text="Kéo trên ảnh để khoanh vùng. Bấm một lần để bỏ chọn."/>
+              <Button x:Name="ReadButton" Content="Đọc chữ vùng chọn · OCR" Background="{DynamicResource EditBackground}" Foreground="{DynamicResource Blue}" Click="ReadText"/>
+              <TextBlock Text="Ảnh mẫu" FontWeight="SemiBold" Margin="2,14,0,5"/>
+              <DockPanel>
+                <Button x:Name="AddButton" Content="+ Lưu" DockPanel.Dock="Right" Click="AddSample"/>
+                <TextBox x:Name="SampleName" Style="{StaticResource RoundInput}" Text="nut" MaxLength="100" Margin="2" ToolTip="Tên ảnh mẫu"/>
+              </DockPanel>
+              <ListBox x:Name="Samples" Margin="2,6" Height="72" Background="{DynamicResource CanvasBrush}"
+                       Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}" SelectionChanged="ShowSample">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                      <Border x:Name="Row" Padding="8,5" CornerRadius="6" Margin="2" Background="Transparent">
+                        <ContentPresenter/>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Subtle}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Active}"/><Setter Property="Foreground" Value="{DynamicResource Blue}"/></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value></Setter>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+              </ListBox>
+              <Border x:Name="PreviewFrame" CornerRadius="9" Height="64" Margin="2,0" Padding="4" Background="{DynamicResource CanvasBrush}">
+                <Grid>
+                  <TextBlock x:Name="SampleHint" Style="{StaticResource Small}" Text="Chưa có ảnh mẫu" HorizontalAlignment="Center"/>
+                  <Image x:Name="Thumb" Stretch="Uniform"/>
+                </Grid>
+              </Border>
+              <UniformGrid Columns="2" Margin="0,6">
+                <Button x:Name="TryButton" Content="Tìm thử" Click="TrySample" ToolTip="Tìm trên toàn ảnh đang mở, ngưỡng 90%"/>
+                <Button x:Name="DeleteButton" Content="Xóa mẫu" Click="DeleteSample" Foreground="{DynamicResource Danger}"/>
+              </UniformGrid>
+              <TextBlock Style="{StaticResource Small}" Text="Chọn mẫu trong khối Tìm ảnh hoặc gọi findImage bằng tên đã lưu."/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Grid>
+    <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+    <Border Grid.Row="4" Style="{StaticResource Panel}" Padding="10,5">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="5,0,0,1">
+          <Button DockPanel.Dock="Right" Click="ClearLog" Content="Xóa" Height="25" Background="Transparent" Foreground="{DynamicResource Muted}"/>
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE756;" Foreground="{DynamicResource Blue}" Margin="0,0,8,0"/>
+          <TextBlock Text="Nhật ký" FontWeight="SemiBold" FontSize="13"/>
+          <ProgressBar x:Name="Busy" Visibility="Collapsed" Height="3" Width="110" IsIndeterminate="True" Foreground="{DynamicResource Brand}" Margin="14,0,0,0" HorizontalAlignment="Left"/>
+        </DockPanel>
+        <Grid>
+        <TextBlock x:Name="LogHint" Foreground="{DynamicResource Muted}" Text="Các bước và kết quả nhận diện sẽ hiện ở đây." FontSize="13" Margin="9,6" VerticalAlignment="Top"/>
+        <TextBox x:Name="Output" IsReadOnly="True" VerticalContentAlignment="Top" FontSize="13"
+                 BorderThickness="0" Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

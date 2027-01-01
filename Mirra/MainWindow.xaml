@@ -1,0 +1,515 @@
+<Window x:Class="Mirra.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Mirra"
+ Title="Mirra" Width="1000" Height="742" MinWidth="870" MinHeight="540" WindowStartupLocation="CenterScreen"
+ Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="15" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" PreviewKeyDown="Keys">
+  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="64" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Theme.xaml"/></ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid x:Name="Root" Background="{DynamicResource CanvasBrush}">
+    <Grid.RowDefinitions><RowDefinition x:Name="TitleRow" Height="70"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel x:Name="Header" Margin="34,0,12,0">
+      <Border x:Name="Logo" Width="36" Height="36" CornerRadius="11" Background="{DynamicResource Brand}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+        <Canvas Width="24" Height="24">
+          <Rectangle Width="14" Height="18" RadiusX="3" RadiusY="3" Canvas.Top="2" Canvas.Left="2" Stroke="#9CFAFF" StrokeThickness="2.3"/>
+          <Rectangle Width="14" Height="18" RadiusX="3" RadiusY="3" Canvas.Top="5" Canvas.Left="8" Stroke="White" StrokeThickness="2.3"/>
+        </Canvas>
+        </Viewbox>
+      </Border>
+      <TextBlock x:Name="BrandName" Text="Mirra" FontSize="25" FontWeight="Bold" Margin="11,0,0,2"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+        <StackPanel.Resources>
+          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Visibility, ElementName=PlayerTitle}" Value="Visible">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="34"/>
+                <Setter Property="Padding" Value="0"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Resources>
+        <Button Click="OpenAutomation" Foreground="{DynamicResource Blue}" ToolTip="Tự động hóa · Blueprint, TypeScript, ảnh và OCR" AutomationProperties.Name="Tự động hóa">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource DeviceSymbol}" Data="M3,3 H10 V10 H3 Z M14,14 H21 V21 H14 Z M10,6 H17 V14 M14,11 L17,14 L20,11"/>
+            <TextBlock Text="Tự động hóa" Margin="7,0,0,0" Visibility="{Binding Visibility, ElementName=Home}"/>
+          </StackPanel>
+        </Button>
+        <Button Click="BackupPage" Foreground="{DynamicResource Blue}" ToolTip="Dự phòng Android" AutomationProperties.Name="Dự phòng Android"
+                Visibility="{Binding Visibility, ElementName=PlayerTitle}" FontFamily="Segoe Fluent Icons" FontSize="17" Content="&#xEA18;"/>
+        <Button Click="GuidePage" ToolTip="Hướng dẫn (F1)" AutomationProperties.Name="Hướng dẫn" FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE897;"/>
+        <Button Click="SettingsPage" ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt" FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE713;"/>
+        <Border Width="1" Background="{DynamicResource Line}" Height="23" Margin="5,0,5,0"/>
+        <Button Click="Minimize" ToolTip="Thu nhỏ" FontFamily="Segoe Fluent Icons" FontSize="12" Content="&#xE921;"/>
+        <Button Click="Maximize" ToolTip="Phóng to / Khôi phục" x:Name="MaxButton" FontFamily="Segoe Fluent Icons" FontSize="12" Content="&#xE922;"/>
+        <Button x:Name="ExitButton" Click="Quit" ToolTip="Thoát Mirra · Alt+F4" AutomationProperties.Name="Thoát Mirra" FontFamily="Segoe Fluent Icons" FontSize="12" Content="&#xE8BB;"/>
+      </StackPanel>
+      <DockPanel x:Name="PlayerTitle" Margin="8,0,2,0" Visibility="Collapsed" VerticalAlignment="Center">
+        <Border Width="1" Height="18" Background="{DynamicResource Line}" Margin="0,0,13,0"/>
+        <Ellipse Width="7" Height="7" Fill="{Binding Fill, ElementName=LiveDot}" Margin="0,0,7,0"/>
+        <TextBlock Text="{Binding Text, ElementName=DeviceName}" TextTrimming="CharacterEllipsis" FontSize="13" MaxWidth="170"
+                   FontWeight="SemiBold" Foreground="{DynamicResource Secondary}" ToolTip="{Binding Text, ElementName=LiveQuality}"/>
+        <TextBlock x:Name="AppStatus" TextTrimming="CharacterEllipsis" FontSize="13" Visibility="Collapsed"
+                   FontWeight="SemiBold" Margin="16,0,0,0" Foreground="{DynamicResource Blue}"/>
+      </DockPanel>
+    </DockPanel>
+    <ScrollViewer x:Name="Home" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="34,8,34,0" MaxWidth="1160">
+        <Border x:Name="Hero" CornerRadius="24" MinHeight="312" BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="{DynamicResource HeroBrush}">
+          <Grid ClipToBounds="True">
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <local:Artwork Width="352" Height="242" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-1,16,0"/>
+            <StackPanel VerticalAlignment="Center" Margin="32,18,335,16" MaxWidth="540" HorizontalAlignment="Left">
+              <Border x:Name="ConnectionBadge" Background="{DynamicResource BadgeSurface}" CornerRadius="16" Padding="12,6" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse Width="8" Height="8" x:Name="Dot" Fill="#E79D25" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="Badge" FontWeight="SemiBold" FontSize="13" Text="Đang tìm thiết bị"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="Headline" Text="Kết nối điện thoại" FontSize="32" FontWeight="Bold" Margin="0,7,0,4" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="Hint" Foreground="{DynamicResource Secondary}" FontSize="15" TextWrapping="Wrap" LineHeight="21"/>
+              <DockPanel Margin="0,14,0,0">
+                <Button x:Name="Action" Style="{StaticResource Primary}" Click="MainAction" Height="42"
+                        AutomationProperties.Name="{Binding Text, ElementName=ActionName}">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="ActionIcon" FontFamily="Segoe Fluent Icons" FontSize="17" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="ActionName"/>
+                  </StackPanel>
+                </Button>
+                <ComboBox x:Name="Picker" Style="{StaticResource ProfilePicker}" Tag="Device" AutomationProperties.Name="Chọn điện thoại"
+                          Visibility="Collapsed" Height="42" MinWidth="224" MaxWidth="276" FontSize="14" Margin="10,0,0,0" SelectionChanged="SelectDevice"/>
+              </DockPanel>
+            </StackPanel>
+            <UniformGrid x:Name="ConnectionOptions" Grid.Row="1" Rows="1" Margin="14,0,14,20">
+              <UniformGrid.Resources>
+                <Style TargetType="Button" BasedOn="{StaticResource ConnectionOption}">
+                  <Setter Property="Margin" Value="6,0"/>
+                </Style>
+              </UniformGrid.Resources>
+              <Button x:Name="UsbButton" Click="OpenUsb" Tag="&#xE88E;" Content="Kết nối USB"
+                      AutomationProperties.HelpText="Qua cáp dữ liệu" ToolTip="Bật gỡ lỗi USB để chiếu và điều khiển qua cáp"/>
+              <Button x:Name="WifiButton" Click="OpenWireless" Tag="&#xE701;" Content="Kết nối Wi-Fi"
+                      AutomationProperties.HelpText="Ghép mã hoặc quét QR" ToolTip="Chiếu và điều khiển qua Wi-Fi, không cần cáp hay APK"/>
+              <Button x:Name="RecoveryButton" Click="OpenRecovery" Tag="&#xEA18;" Content="Cứu hộ &amp; dự phòng"
+                      AutomationProperties.HelpText="Mirra USB (APK) và OTG" ToolTip="Xem khi tắt gỡ lỗi, cứu hộ qua cáp hoặc cài APK"/>
+            </UniformGrid>
+          </Grid>
+        </Border>
+        <Grid Margin="0,20,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border x:Name="DisplayCard" Style="{StaticResource Card}">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,13">
+                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7F4;" FontSize="21" Foreground="{DynamicResource Blue}" Margin="0,0,11,0"/>
+                <TextBlock Style="{StaticResource Heading}" Text="Trình chiếu"/>
+                <Button HorizontalAlignment="Right" Click="SettingsPage" Height="32" Padding="9,0" FontSize="13" Content="Nâng cao  ›" Foreground="{DynamicResource Blue}"/>
+              </DockPanel>
+              <Border CornerRadius="11" Padding="4" Background="{DynamicResource Subtle}">
+                <local:Segments Rows="1" Height="36">
+                  <RadioButton x:Name="Light" Content="Nhẹ" Click="Changed" ToolTip="1024 px · 30 fps · 4 Mbps"/>
+                  <RadioButton x:Name="Balanced" Content="Cân bằng" Click="Changed" ToolTip="1920 px · 60 fps · 10 Mbps"/>
+                  <RadioButton x:Name="Sharp" Content="Sắc nét" Click="Changed" ToolTip="Độ phân giải gốc · tối đa 120 fps · 24 Mbps"/>
+                </local:Segments>
+              </Border>
+              <TextBlock x:Name="QualityInfo" Style="{StaticResource Small}" Margin="2,6,0,9"/>
+              <CheckBox x:Name="Audio" Content="Phát âm thanh trên máy tính" Click="Changed"/>
+              <Border Height="1" Background="{DynamicResource Line}"/>
+              <CheckBox x:Name="DarkScreen" Content="Tắt màn hình điện thoại khi chiếu" Click="Changed"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="AutomationCard" Grid.Column="2" Style="{StaticResource Card}">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal" Height="32" Margin="0,0,0,7">
+                <Path Data="M12 0 L1 13 H9 L7 22 L19 8 H11 Z" Stroke="{DynamicResource Blue}" StrokeThickness="1.8" StrokeLineJoin="Round" Margin="1,0,12,0" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource Heading}" Text="Tự động hóa"/>
+              </StackPanel>
+              <CheckBox x:Name="Auto" MinHeight="64" Click="ChangeAuto">
+                <StackPanel>
+                  <TextBlock Text="Tự chiếu khi cắm USB"/>
+                  <TextBlock x:Name="AutoHint" Style="{StaticResource Small}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                </StackPanel>
+              </CheckBox>
+              <Border Height="1" Background="{DynamicResource Line}"/>
+              <CheckBox x:Name="Startup" MinHeight="52" Click="ChangeStartup" Content="Khởi động cùng Windows"/>
+              <Border Height="1" Background="{DynamicResource Line}"/>
+              <CheckBox x:Name="Tray" MinHeight="52" Click="Changed" Content="Ẩn vào khay hệ thống khi thu nhỏ"
+                        ToolTip="Nút − giữ phiên đang chạy. Nút × luôn thoát Mirra."/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <DockPanel Margin="2,15,0,15">
+          <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE73E;" x:Name="StatusIcon" FontSize="15" Foreground="{DynamicResource StatusText}" Margin="0,0,8,0"/>
+          <TextBlock x:Name="Status" Style="{StaticResource Small}" Text="Đang kiểm tra ADB"/>
+        </DockPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <DockPanel x:Name="RescueStage" Grid.Row="1" Margin="24,4,24,24" Visibility="Collapsed">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="StopRescue" Content="Dừng cứu hộ"/>
+        <Button DockPanel.Dock="Right" Click="RescueHome" Content="Trang chủ" Margin="6,0,14,0" Background="{DynamicResource Subtle}"/>
+        <Button DockPanel.Dock="Right" Click="RescueBack" Content="Quay lại" Background="{DynamicResource Subtle}"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock FontWeight="SemiBold" Text="Cứu hộ qua cáp USB"/>
+          <TextBlock Style="{StaticResource Small}" Text="Bấm để chạm, kéo để vuốt. Esc để dừng."/>
+        </StackPanel>
+      </DockPanel>
+      <Border Background="#11182C" CornerRadius="18" Padding="8">
+        <Image x:Name="RescueImage" Stretch="Uniform" Cursor="Hand" HorizontalAlignment="Center" VerticalAlignment="Center"
+               MouseLeftButtonDown="RescueDown" MouseLeftButtonUp="RescueUp"/>
+      </Border>
+    </DockPanel>
+    <Grid x:Name="CastStage" Grid.Row="1" Margin="24,4,24,24" Visibility="Collapsed">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+          <Button Style="{StaticResource Primary}" DockPanel.Dock="Right" Content="Dừng xem" Click="EndCast"/>
+          <TextBlock Text="Đang xem màn hình  ·  Mạng nội bộ" FontWeight="SemiBold" Margin="10,0"/>
+        </DockPanel>
+        <Border Background="#11182C" CornerRadius="20" Padding="8"><Image x:Name="CastImage" Stretch="Uniform"/></Border>
+      </DockPanel>
+    </Grid>
+    <Grid x:Name="Player" Grid.Row="1" Margin="24,4,24,24" Visibility="Collapsed">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Border x:Name="Stage" Background="#11182C" CornerRadius="16" Padding="8">
+        <Grid>
+          <TextBlock x:Name="LoadingText" HorizontalAlignment="Center" Foreground="#D7E2FF" Text="Đang mở màn hình…"/>
+          <local:VideoHost x:Name="Video" Visibility="Hidden" Focusable="True"/>
+        </Grid>
+      </Border>
+      <Border x:Name="Rail" Grid.Column="2" Panel.ZIndex="1" Width="52" Background="{DynamicResource Surface}" CornerRadius="0,12,12,0"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="5,4,4,5" Visibility="Collapsed"
+              WindowChrome.IsHitTestVisibleInChrome="True">
+        <Border.Resources>
+          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="1,1"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MaxHeight" Value="38"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTipService.Placement" Value="Left"/>
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="500"/>
+            <Setter Property="ToolTipService.BetweenShowDelay" Value="150"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+            <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="Paused">
+                <Setter Property="Background" Value="{DynamicResource CautionSurface}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Caution}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="On">
+                <Setter Property="Background" Value="{DynamicResource Active}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+              </Trigger>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="Tag" Value="On"/>
+                  <Condition Property="IsMouseOver" Value="True"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource ActiveHover}"/>
+              </MultiTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style TargetType="Path" BasedOn="{StaticResource DeviceSymbol}"/>
+          <Style x:Key="RailDivider" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="7,4"/>
+            <Setter Property="Background" Value="{DynamicResource Line}"/>
+          </Style>
+        </Border.Resources>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="4*" MaxHeight="168"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="3*" MaxHeight="126"/><RowDefinition Height=".18*"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="3*" MaxHeight="126"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*" MaxHeight="42"/>
+          </Grid.RowDefinitions>
+          <UniformGrid x:Name="RailTools" Columns="1">
+            <Button x:Name="RailEdit" Click="RailCommand" CommandParameter="Edit" ToolTip="Chỉnh bố cục phím · F10">
+              <Path Data="{StaticResource IconEdit}"/>
+            </Button>
+            <Button x:Name="RailHints" Click="RailCommand" CommandParameter="Hints" ToolTip="Gợi ý phím · F8">
+              <Path Data="{StaticResource IconHints}"/>
+            </Button>
+            <Button x:Name="RailStretch" Click="RailCommand" CommandParameter="Stretch" ToolTip="Lấp đầy khung · F7">
+              <Path Data="{StaticResource IconStretch}"/>
+            </Button>
+            <Button x:Name="RailFull" Click="Expand" ToolTip="Toàn màn hình  ·  F11">
+              <Path Width="17" Height="17" Data="M3,9 V3 H9 M15,3 H21 V9 M3,15 V21 H9 M15,21 H21 V15"/>
+            </Button>
+          </UniformGrid>
+          <Border Grid.Row="1" Style="{StaticResource RailDivider}"/>
+          <UniformGrid Grid.Row="2" Columns="1" IsEnabled="{Binding IsEnabled, ElementName=RailTools}">
+            <Button Tag="VOLUME_UP" ToolTip="Tăng âm lượng" Click="PhoneKey">
+              <Path Data="{StaticResource IconVolumeUp}"/>
+            </Button>
+            <Button Tag="VOLUME_DOWN" ToolTip="Giảm âm lượng" Click="PhoneKey">
+              <Path Data="{StaticResource IconVolumeDown}"/>
+            </Button>
+            <Button Tag="POWER" ToolTip="Nút nguồn điện thoại" Click="PhoneKey">
+              <Path Width="18" Height="18" Data="{StaticResource IconPower}"/>
+            </Button>
+          </UniformGrid>
+          <Border Grid.Row="4" Style="{StaticResource RailDivider}"/>
+          <UniformGrid Grid.Row="5" Columns="1" IsEnabled="{Binding IsEnabled, ElementName=RailTools}">
+            <Button Tag="BACK" ToolTip="Quay lại" Click="PhoneKey"><Path Width="16" Height="16" Data="{StaticResource IconBack}"/></Button>
+            <Button Tag="HOME" ToolTip="Trang chủ" Click="PhoneKey"><Path Width="17" Height="17" Data="{StaticResource IconHome}"/></Button>
+            <Button Tag="APP_SWITCH" ToolTip="Ứng dụng gần đây" Click="PhoneKey"><Path Width="16" Height="16" Data="{StaticResource IconRecent}"/></Button>
+          </UniformGrid>
+          <Border Grid.Row="6" Style="{StaticResource RailDivider}"/>
+          <Button Grid.Row="7" x:Name="RailStop" ToolTip="Dừng phiên chiếu" Click="StopPlayer"
+                  Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerSurface}" IsEnabled="{Binding IsEnabled, ElementName=StopButton}">
+            <Path Data="M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M9,9 H15 V15 H9 Z"/>
+          </Button>
+        </Grid>
+      </Border>
+      <Border x:Name="Controls" Grid.Column="1" Style="{StaticResource Card}" Width="300" Margin="12,0,0,0" Padding="17,16" WindowChrome.IsHitTestVisibleInChrome="True">
+        <DockPanel>
+          <StackPanel x:Name="OtgHeader" DockPanel.Dock="Top">
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Background="{DynamicResource StatusSurface}" CornerRadius="12" Padding="8,4" VerticalAlignment="Center" Margin="6,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="LiveDot" Width="7" Height="7" Fill="DarkOrange" Margin="0,0,6,0"/>
+                  <TextBlock x:Name="LiveLabel" Foreground="{DynamicResource StatusText}" FontWeight="SemiBold" FontSize="12"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="DeviceName" TextTrimming="CharacterEllipsis" FontWeight="Bold" FontSize="17"/>
+            </DockPanel>
+            <TextBlock x:Name="LiveQuality" Style="{StaticResource Small}" Margin="0,5,0,13"/>
+          </StackPanel>
+          <StackPanel x:Name="OtgFooter" DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button x:Name="StopButton" Click="StopPlayer" Style="{StaticResource Primary}">
+              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE71A;" FontSize="16" Margin="0,0,9,0"/><TextBlock Text="Dừng phiên"/></StackPanel>
+            </Button>
+          </StackPanel>
+          <Grid>
+            <local:GamePanel x:Name="Game"/>
+            <ScrollViewer Visibility="{Binding Visibility, ElementName=OtgHelp}" VerticalScrollBarVisibility="Auto">
+              <TextBlock x:Name="OtgHelp" Style="{StaticResource Small}" Text="OTG chỉ gửi thao tác bàn phím và chuột qua USB. Bấm vào vùng bên trái để điều khiển. Nhấn Alt trái để thả chuột."/>
+            </ScrollViewer>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+    <Border x:Name="Shade" Grid.RowSpan="2" Background="{DynamicResource ShadeBrush}" IsHitTestVisible="False">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="local:Motion.Fade" Value="0"/>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Visibility, ElementName=Overlay}" Value="Visible">
+              <Setter Property="local:Motion.Fade" Value="1"/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+    </Border>
+    <Grid x:Name="Overlay" Grid.RowSpan="2" Background="Transparent" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
+      <Border x:Name="DialogCard" Style="{StaticResource Card}" VerticalAlignment="Center" MaxWidth="550" Margin="12,22" Padding="28,22">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Button DockPanel.Dock="Right" Click="ClosePage" FontFamily="Segoe Fluent Icons" FontSize="16" Content="&#xE8BB;" ToolTip="Đóng (Esc)"/>
+            <Button x:Name="RecoveryBack" Visibility="Collapsed" Click="OpenRecovery" Margin="0,0,8,0" Width="36" Height="36" Padding="0"
+                    FontFamily="Segoe Fluent Icons" FontSize="17" Content="&#xE72B;" ToolTip="Quay lại cứu hộ và dự phòng" AutomationProperties.Name="Quay lại"/>
+            <TextBlock x:Name="PageTitle" FontSize="23" FontWeight="Bold"/>
+          </DockPanel>
+          <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,10,0">
+              <StackPanel x:Name="Recovery" Visibility="Collapsed">
+                <StackPanel.Resources>
+                  <Style TargetType="Button" BasedOn="{StaticResource ConnectionOption}">
+                    <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+                    <Setter Property="Margin" Value="0,9,0,0"/>
+                    <Setter Property="Height" Value="72"/>
+                  </Style>
+                </StackPanel.Resources>
+                <TextBlock Text="Dùng ứng dụng Mirra USB trên điện thoại" Foreground="{DynamicResource Secondary}" Margin="0,0,0,3"/>
+                <Button x:Name="CastButton" Click="OpenCast" Content="Xem không cần ADB" Tag="&#xE7F4;"
+                        AutomationProperties.HelpText="Chỉ xem qua mạng nội bộ, xác nhận trên điện thoại."/>
+                <Button x:Name="RescueButton" Click="OpenRescue" Content="Cứu hộ USB" Tag="&#xE88E;"
+                        AutomationProperties.HelpText="Xem và chạm qua cáp. Cần bật Trợ năng trước."/>
+                <Button x:Name="BackupButton" Click="BackupPage" Content="Dự phòng Android" Tag="&#xE896;"
+                        AutomationProperties.HelpText="Cài APK và quản lý quyền theo dõi USB."/>
+                <TextBlock Text="Không cần APK" Foreground="{DynamicResource Secondary}" Margin="0,20,0,3"/>
+                <Button x:Name="OtgButton" Click="Otg" Content="Điều khiển OTG" Tag="&#xE765;"
+                        AutomationProperties.HelpText="Dùng chuột và bàn phím qua cáp, không có hình."/>
+              </StackPanel>
+              <StackPanel x:Name="WirelessPage" Visibility="Collapsed">
+                <TextBlock Text="Dùng cùng Wi-Fi. Trên điện thoại, mở Tùy chọn cho nhà phát triển → Gỡ lỗi qua Wi-Fi và bật tính năng này." TextWrapping="Wrap" LineHeight="22"/>
+                <Border x:Name="WifiTabs" CornerRadius="13" Padding="4" Background="{DynamicResource Subtle}" Margin="0,16,0,14">
+                  <local:Segments Rows="1" Height="39">
+                    <RadioButton x:Name="WifiCodeTab" Click="WifiMode" Content="Mã 6 số"/>
+                    <RadioButton x:Name="WifiQrTab" Click="WifiMode" Content="Quét QR"/>
+                    <RadioButton x:Name="WifiKnownTab" Click="WifiMode" Content="Đã ghép"/>
+                  </local:Segments>
+                </Border>
+                <StackPanel x:Name="WifiInputs">
+                  <StackPanel x:Name="WifiQrPanel" Visibility="Collapsed">
+                    <TextBlock Text="Chọn Ghép nối thiết bị bằng mã QR trên điện thoại rồi quét mã bên dưới." TextWrapping="Wrap" LineHeight="21"/>
+                    <Border HorizontalAlignment="Center" CornerRadius="16" Padding="6" Background="White" Margin="0,12,0,8">
+                      <Image x:Name="WifiQr" Width="206" Height="206" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="Mã QR ghép nối ADB"/>
+                    </Border>
+                    <Button Click="RenewWifiQr" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource Blue}" FontSize="13" Content="Tạo mã QR mới"/>
+                  </StackPanel>
+                  <StackPanel x:Name="WifiForm">
+                    <TextBlock x:Name="WifiInstruction" TextWrapping="Wrap" LineHeight="21"/>
+                    <ComboBox x:Name="WifiDevices" Style="{StaticResource ProfilePicker}" Visibility="Collapsed" Margin="0,10,0,0"
+                              AutomationProperties.Name="Điện thoại đã kết nối Wi-Fi" SelectionChanged="ChooseWireless"/>
+                    <Button x:Name="OtherWifi" Visibility="Collapsed" Click="ManualWifi" HorizontalAlignment="Left" Foreground="{DynamicResource Blue}"
+                            Content="Nhập địa chỉ khác" FontSize="13" Height="32" Margin="0,6,0,0"/>
+                    <Border x:Name="WifiFields" CornerRadius="14" Padding="15" Margin="0,12,0,0" Background="{DynamicResource Subtle}">
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                          <TextBlock x:Name="WifiAddressLabel" Style="{StaticResource Small}" Text="Địa chỉ IP và cổng ghép nối"/>
+                          <TextBox x:Name="WifiAddress" MaxLength="21" Padding="10,9" Margin="0,6,0,0" FontSize="16" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource Surface}" BorderBrush="{DynamicResource FieldLine}" AutomationProperties.Name="Địa chỉ IP và cổng" KeyDown="WifiEnter"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" x:Name="WifiPinPanel" Width="128" Margin="12,0,0,0">
+                          <TextBlock Style="{StaticResource Small}" Text="Mã ghép nối"/>
+                          <PasswordBox x:Name="WifiPin" MaxLength="6" Padding="10,9" FontSize="16" Margin="0,6,0,0" VerticalContentAlignment="Center"
+                                       Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource FieldLine}"
+                                       AutomationProperties.Name="Mã ghép nối 6 số" KeyDown="WifiEnter"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="WifiStatus" Style="{StaticResource Small}" LineHeight="19" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
+                <Button x:Name="WifiConnect" Click="ConnectWireless" Style="{StaticResource Primary}" Margin="0,15,0,0" Content="Ghép nối và chiếu"/>
+              </StackPanel>
+              <StackPanel x:Name="RescuePage">
+                <Border Background="{DynamicResource EditBackground}" Padding="18,15" CornerRadius="16">
+                  <StackPanel>
+                    <TextBlock Text="Pixel 6 Pro  ·  Qua cáp dữ liệu" Foreground="{DynamicResource Blue}" FontWeight="SemiBold"/>
+                    <TextBlock Text="Xem ảnh màn hình, chạm và vuốt khi không có mạng hoặc ADB. Hình cập nhật chậm. Điện thoại cần được mở khóa." Style="{StaticResource Small}" Margin="0,6,0,0" LineHeight="20"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Margin="0,17,0,8" FontWeight="SemiBold" Text="Thiết lập khi màn hình còn dùng được"/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22" Text="1. Cài Mirra USB 1.5. Tự bật Trợ năng cho Mirra · Cứu hộ USB và cho phép thông báo trên Pixel."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22" Margin="0,9" Text="2. Cắm một Pixel và chọn Kết nối qua cáp. Cho phép Mirra USB mở phụ kiện nếu Android hỏi."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22" Text="3. Đối chiếu mã để ghép máy lần đầu. Sau đó, khi Mirra USB đang mở và báo đúng máy, nhấn tăng âm lượng để bắt đầu."/>
+                <TextBlock Style="{StaticResource Small}" Margin="0,14,0,0" Text="Thử nghiệm · Windows cần WinUSB. Thao tác này tạm dừng ADB trên PC và có thể ngắt mạng USB. Rút và cắm lại cáp để trở về chế độ cũ."/>
+                <TextBlock x:Name="RescueStatus" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,15,0,0" Foreground="{DynamicResource Blue}"/>
+                <Button x:Name="RescueStart" Style="{StaticResource Primary}" Margin="0,15,0,0" Content="Kết nối qua cáp" Click="StartRescue"/>
+              </StackPanel>
+              <StackPanel x:Name="CastPage">
+                <TextBlock Text="Dùng cùng Wi-Fi với máy tính. Trên điện thoại, mở Mirra USB, chọn Chia sẻ màn hình rồi xác nhận. Không cần cắm cáp." TextWrapping="Wrap" LineHeight="22"/>
+                <DockPanel Margin="0,10,0,0">
+                  <Button DockPanel.Dock="Right" x:Name="ForgetViewer" Click="ForgetPhone" Content="Quên" Foreground="{DynamicResource Danger}"
+                          IsEnabled="{Binding IsEnabled,ElementName=CastConnect}" Visibility="Collapsed" Height="32" Margin="6,0,0,0"/>
+                  <TextBlock x:Name="PairingHint" Style="{StaticResource Small}" LineHeight="19" Foreground="{DynamicResource Blue}"/>
+                </DockPanel>
+                <Border x:Name="CastFields" CornerRadius="16" Padding="16,10,16,16" Margin="0,14,0,12" Background="{DynamicResource Subtle}">
+                  <StackPanel>
+                    <StackPanel.Resources>
+                      <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource FieldLine}"/>
+                        <Setter Property="Padding" Value="10,8"/><Setter Property="FontSize" Value="16"/>
+                        <Setter Property="Margin" Value="0,5,0,0"/>
+                      </Style>
+                    </StackPanel.Resources>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Click="RefreshDiscovery" Background="{DynamicResource Surface}" Foreground="{DynamicResource Blue}"
+                              Padding="11,0" FontSize="13" Height="32" Content="Tìm lại" IsEnabled="{Binding IsEnabled,ElementName=CastConnect}"/>
+                      <TextBlock Text="&#xE701;" FontFamily="Segoe Fluent Icons" FontSize="16" Margin="0,0,9,0" Foreground="{DynamicResource Blue}"/>
+                      <TextBlock x:Name="DiscoveryLabel" Foreground="{DynamicResource Blue}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </DockPanel>
+                    <WrapPanel x:Name="Nearby"/>
+                    <TextBlock Style="{StaticResource Small}" Margin="0,11,0,0" Text="Địa chỉ IPv4 trên điện thoại · nhập tay nếu không tìm thấy"/>
+                    <TextBox x:Name="CastAddress" MaxLength="15" TextChanged="AddressEdited" AutomationProperties.Name="Địa chỉ IPv4"/>
+                    <Grid Margin="0,14,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="135"/></Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock x:Name="CodeLabel" Style="{StaticResource Small}" Text="Mã máy · 16 ký tự"/>
+                        <TextBox x:Name="CastCode" MaxLength="16" CharacterCasing="Upper" AutomationProperties.Name="Mã máy"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2">
+                        <TextBlock x:Name="PinLabel" Style="{StaticResource Small}" Text="PIN · 8 chữ số"/>
+                        <PasswordBox x:Name="CastPin" MaxLength="8" Padding="10,8" FontSize="16" Margin="0,5,0,0"
+                                     BorderBrush="{DynamicResource FieldLine}" AutomationProperties.Name="Mã PIN"/>
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <TextBlock x:Name="CastStatus" Style="{StaticResource Small}" TextWrapping="Wrap" LineHeight="20"/>
+                <Button x:Name="CastConnect" Style="{StaticResource Primary}" Click="ConnectCast" Content="Kết nối" Margin="0,16,0,0"/>
+              </StackPanel>
+              <StackPanel x:Name="Guide">
+                <StackPanel x:Name="GuideWifi">
+                <TextBlock Style="{StaticResource Heading}" Text="Điều khiển qua Wi-Fi"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,18" Text="Android 11 trở lên · Chọn Kết nối Wi-Fi, ghép bằng mã 6 số hoặc quét QR. Nếu đã ghép, dùng IP và cổng ở màn hình chính Gỡ lỗi qua Wi-Fi. Không cần APK."/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Heading}" Text="1   Bật gỡ lỗi qua USB"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,18" Text="Trên Pixel, mở Cài đặt → Giới thiệu về điện thoại và chạm 7 lần vào Số bản dựng. Vào Hệ thống → Tùy chọn cho nhà phát triển → Gỡ lỗi qua USB."/>
+                <TextBlock Style="{StaticResource Heading}" Text="2   Cho phép máy tính này"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,18" Text="Cắm cáp truyền dữ liệu, mở khóa điện thoại và chọn “Luôn cho phép từ máy tính này” nếu bạn tin cậy máy. Nếu chưa thấy thiết bị, thử cổng khác và kiểm tra Google USB Driver."/>
+                <StackPanel x:Name="UsbPanel" Visibility="Collapsed">
+                  <Border Background="{DynamicResource Subtle}" CornerRadius="14" Padding="16">
+                    <StackPanel>
+                      <TextBlock x:Name="UsbStatus" TextWrapping="Wrap" Foreground="{DynamicResource Secondary}"/>
+                      <ComboBox x:Name="UsbDevices" Style="{StaticResource ProfilePicker}" Tag="Device" AutomationProperties.Name="Điện thoại qua USB"
+                                Height="42" Margin="0,10,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                  </Border>
+                  <Button x:Name="UsbConnect" Style="{StaticResource Primary}" Click="ConnectUsb" Margin="0,16,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="GuideTips">
+                <TextBlock Style="{StaticResource Heading}" Text="3   Chuẩn bị khi màn hình còn dùng được"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,18" Text="Bật Tự chiếu và Khởi động cùng Windows. Thử rút rồi cắm lại. Nếu có tùy chọn “Disable adb authorization timeout”, bạn có thể bật để giữ quyền lâu hơn cho mọi máy đã tin cậy. Thu hồi quyền của máy lạ trước và sao lưu dữ liệu quan trọng."/>
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="OTG chỉ gửi thao tác chuột và phím, không truyền hình. Windows có thể không hỗ trợ OTG với trình điều khiển USB hiện tại."/>
+                <Button Style="{StaticResource Primary}" Click="BackupPage" Margin="0,20,0,0" Content="Xem phương án dự phòng"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="Settings">
+                <TextBlock Text="Giao diện" Style="{StaticResource Heading}"/>
+                <Border CornerRadius="13" Padding="4" Background="{DynamicResource Subtle}" Margin="0,10,0,18">
+                  <local:Segments Rows="1" Height="40">
+                    <RadioButton x:Name="LightTheme" Click="ChooseTheme" AutomationProperties.Name="Sáng">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE706;" FontSize="17" Margin="0,0,8,0"/>
+                        <TextBlock Text="Sáng"/>
+                      </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="DarkTheme" Click="ChooseTheme" AutomationProperties.Name="Tối">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE708;" FontSize="17" Margin="0,0,8,0"/>
+                        <TextBlock Text="Tối"/>
+                      </StackPanel>
+                    </RadioButton>
+                  </local:Segments>
+                </Border>
+                <CheckBox x:Name="NotifyMapping" Content="Báo tên bố cục trên thanh tiêu đề" Click="Changed" Margin="0,0,0,12"/>
+                <TextBlock Text="Trình chiếu" Style="{StaticResource Heading}" Margin="0,0,0,4"/>
+                <CheckBox x:Name="Awake" Content="Giữ điện thoại thức khi đang sạc" Click="Changed"/>
+                <CheckBox x:Name="OnTop" Content="Luôn đặt cửa sổ chiếu trên cùng" Click="Changed"/>
+                <TextBlock Style="{StaticResource Small}" Margin="0,6,0,18" Text="Hai tùy chọn trình chiếu áp dụng từ phiên sau. F11 để chuyển toàn màn hình."/>
+                <TextBlock Style="{StaticResource Heading}" Text="Chẩn đoán"/>
+                <TextBox x:Name="Details" IsReadOnly="True" TextWrapping="Wrap" Background="{DynamicResource Subtle}" BorderThickness="0" Padding="10" MaxHeight="136" VerticalScrollBarVisibility="Auto" FontSize="13" Margin="0,10"/>
+                <Button Click="Quit" Content="Thoát Mirra" HorizontalAlignment="Left" Foreground="{DynamicResource Danger}"/>
+              </StackPanel>
+              <StackPanel x:Name="Backup">
+                <TextBlock TextWrapping="Wrap" Text="Mirra USB 1.5 hỗ trợ cứu hộ qua cáp và xem qua mạng nội bộ. Hai tính năng này không cần quyền sửa cài đặt. Chế độ cứu hộ cần bạn tự bật Trợ năng trên điện thoại."/>
+                <Border CornerRadius="12" Padding="14" Background="{DynamicResource CautionSurface}" Margin="0,15">
+                  <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Caution}" Text="Quyền WRITE_SECURE_SETTINGS cho phép sửa nhiều cài đặt hệ thống. Chỉ cấp nếu bạn chấp nhận rủi ro này. Dừng theo dõi trước khi dùng cổng USB lạ."/>
+                </Border>
+                <TextBlock TextWrapping="Wrap" Text="Riêng tính năng theo dõi USB sẽ thử bật gỡ lỗi khi cắm cáp, kể cả vào máy khác. Nếu muốn dùng, hãy cấp quyền hệ thống, cho phép thông báo rồi bật theo dõi trên điện thoại."/>
+                <TextBlock x:Name="BackupStatus" FontWeight="SemiBold" Foreground="{DynamicResource Blue}" TextWrapping="Wrap" Margin="0,16"/>
+                <UniformGrid Rows="1" x:Name="BackupButtons">
+                  <Button Click="Install" Background="{DynamicResource EditBackground}" Content="1. Cài APK" Margin="0,0,6,0"/>
+                  <Button Click="Grant" Background="{DynamicResource Brand}" Foreground="White" Content="2. Cấp quyền" Margin="0,0,6,0"/>
+                  <Button Click="Revoke" Foreground="{DynamicResource Danger}" Content="Thu hồi quyền"/>
+                </UniformGrid>
+                <TextBlock Style="{StaticResource Small}" Margin="0,17,0,0" Text="Không bảo đảm sau khi khởi động lại, khi bị Android dừng hoặc chặn USB lúc khóa. APK không thể khôi phục quyền đã mất của máy tính."/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

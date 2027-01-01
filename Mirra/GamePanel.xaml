@@ -1,0 +1,226 @@
+<UserControl x:Class="Mirra.GamePanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Mirra">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Theme.xaml"/></ResourceDictionary.MergedDictionaries>
+      <Style x:Key="GuidePopup" TargetType="ToolTip">
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Placement" Value="Left"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToolTip">
+              <Border Margin="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="18">
+                <Border.Effect>
+                  <DropShadowEffect Color="#18274D" ShadowDepth="3" Opacity=".2" BlurRadius="12"/>
+                </Border.Effect>
+                <ContentPresenter/>
+              </Border>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="Symbol" TargetType="Path">
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}"/>
+        <Setter Property="StrokeThickness" Value="1.75"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="StrokeLineJoin" Value="Round"/>
+        <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource Subtle}"/><Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Height" Value="34"/><Setter Property="FontSize" Value="13"/>
+      </Style>
+      <Style x:Key="Gesture" TargetType="Button" BasedOn="{StaticResource Tool}">
+        <Setter Property="Height" Value="60"/>
+        <Setter Property="Margin" Value="3"/>
+        <Setter Property="Padding" Value="1,0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+        <EventSetter Event="Click" Handler="Command"/>
+      </Style>
+      <Style x:Key="ProfileAction" TargetType="Button" BasedOn="{StaticResource Tool}">
+        <Setter Property="Width" Value="30"/><Setter Property="Height" Value="27"/>
+        <Setter Property="Padding" Value="8,0"/><Setter Property="Margin" Value="5,0,0,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Blue}"/><Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons"/><Setter Property="FontSize" Value="14"/>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <ScrollViewer x:Name="PanelScroll" VerticalScrollBarVisibility="Auto" Margin="0,0,-11,0" Padding="0,0,11,0">
+      <ScrollViewer.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimVerticalBar}"/>
+      </ScrollViewer.Resources>
+      <StackPanel>
+        <Border x:Name="AppCard" Visibility="Collapsed" CornerRadius="12" Padding="11,8" Background="{DynamicResource Subtle}" Margin="0,0,0,9">
+          <StackPanel>
+            <DockPanel MinHeight="24">
+              <TextBlock Text="&#xECAA;" FontFamily="Segoe Fluent Icons" Foreground="{DynamicResource Blue}" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="AppLabel" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="AppDetail" Visibility="Collapsed" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </DockPanel>
+          <Border Height="1" Background="{DynamicResource Line}" Margin="0,8,0,4"/>
+          <CheckBox x:Name="KeyboardSwitch" Click="ChangeKeyboard" Focusable="False" MinHeight="33"
+                    AutomationProperties.Name="Bật bàn phím" ToolTipService.ShowOnDisabled="True"
+                    ToolTip="Bật để dùng các phím đã gán. Tắt để gõ bình thường. Chọn Lưu để áp dụng.">
+            <StackPanel Orientation="Horizontal">
+              <Path Data="{StaticResource IconKeyCluster}" Width="18" Height="17" Stretch="Uniform" StrokeThickness="1.5" Stroke="{DynamicResource Blue}" VerticalAlignment="Center"/>
+              <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" Text="Bật bàn phím"/>
+              <Border x:Name="KeyboardHint" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="5" Margin="8,0,0,0" Padding="5,1">
+                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Secondary}" Text="F9"/>
+              </Border>
+            </StackPanel>
+          </CheckBox>
+          </StackPanel>
+        </Border>
+        <DockPanel Margin="1,0,0,6">
+          <StackPanel x:Name="Manage" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+            <Button x:Name="NewProfile" Style="{StaticResource ProfileAction}" Click="NameProfile" Content="&#xE710;" ToolTip="Tạo cấu hình" AutomationProperties.Name="Tạo cấu hình"/>
+            <Button x:Name="CopyProfile" Style="{StaticResource ProfileAction}" Click="CopyLayout" Content="&#xE8C8;" ToolTip="Nhân bản hoặc sao chép từ ứng dụng khác" AutomationProperties.Name="Sao chép bố cục"/>
+            <Button Style="{StaticResource ProfileAction}" Click="NameProfile" Content="&#xE8AC;" ToolTip="Đổi tên cấu hình" AutomationProperties.Name="Đổi tên cấu hình"/>
+            <Button x:Name="DeleteProfile" Style="{StaticResource ProfileAction}" Click="Delete" Foreground="{DynamicResource Danger}" Content="&#xE74D;" ToolTip="Xóa cấu hình" AutomationProperties.Name="Xóa cấu hình"/>
+          </StackPanel>
+          <TextBlock Text="Bố cục phím" FontSize="13" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
+        </DockPanel>
+        <ComboBox x:Name="Profile" Style="{StaticResource ProfilePicker}" SelectionChanged="Choose"
+                  AutomationProperties.Name="Bố cục phím" ToolTip="Chọn cấu hình phím"/>
+        <ComboBox x:Name="CopySource" Visibility="Collapsed" Margin="0,6,0,0" Style="{StaticResource ProfilePicker}" AutomationProperties.Name="Sao chép từ" SelectionChanged="ChooseCopy" DropDownClosed="CopyClosed"/>
+          <StackPanel x:Name="NameEditor" Visibility="Collapsed" Margin="0,8">
+            <TextBox x:Name="NameInput" Padding="6" MaxLength="31" KeyDown="NameKey"/>
+            <UniformGrid Rows="1" Margin="0,6,0,0">
+              <Button Style="{StaticResource Tool}" Click="CancelName" Content="Hủy"/>
+              <Button Style="{StaticResource Tool}" Foreground="White" Background="{DynamicResource Brand}" Click="CommitName" Content="Lưu tên" Margin="5,0,0,0"/>
+            </UniformGrid>
+          </StackPanel>
+        <TextBlock x:Name="Hint" Style="{StaticResource Small}" Margin="1,8,1,0" LineHeight="18"/>
+        <StackPanel x:Name="Editor" Visibility="Collapsed" Margin="0,12,0,0">
+          <TextBlock Text="Kéo biểu tượng vào khung chiếu" FontWeight="SemiBold" FontSize="13" Margin="1,0,0,7"/>
+          <UniformGrid x:Name="GestureTools" Columns="3" Margin="-3,-3,-3,5">
+            <Button x:Name="Add" Style="{StaticResource Gesture}" Tag="Add"
+                    ToolTip="Kéo nhãn đến nút trong game. Nếu game hay bỏ qua cú bấm nhanh, tăng thời gian giữ tối thiểu." AutomationProperties.Name="Thêm điểm chạm">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M4,10 A7,7 0 1 1 17,6 M8,16 V8 A2,2 0 0 1 12,8 V12 L17,13 Q20,13.5 19,17 L18,22 H9 L4,16 Q3,13 6,14 Z M19,4 V10 M16,7 H22"/>
+                <TextBlock Text="Điểm chạm" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Joystick" Tag="Joystick" Style="{StaticResource Gesture}" Height="60" Margin="3"
+                      AutomationProperties.Name="Di chuyển WASD" ToolTip="Kéo tâm cần lên cần điều khiển trong game. Bấm đúp từng hướng để đổi phím. Giữ hai phím để đi chéo.">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M9,3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z M12,11 a1,1 0 1 0 .01,0 Z"/>
+                <TextBlock Text="WASD" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Aim" Tag="Aim" Style="{StaticResource Gesture}" Height="60" Margin="3"
+                      AutomationProperties.Name="Xoay góc nhìn" ToolTip="Bấm đúp tâm ngắm để đổi phím. Khi chơi, bấm phím xoay rồi rê chuột để nhìn quanh. Bấm lại để thả chuột.">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M20,12 A8,8 0 1 1 4,12 A8,8 0 1 1 20,12 Z M12,1 V7 M12,17 V23 M1,12 H7 M17,12 H23 M13.5,12 A1.5,1.5 0 1 1 10.5,12 A1.5,1.5 0 1 1 13.5,12 Z"/>
+                <TextBlock Text="Góc nhìn" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="MouseLeft" Style="{StaticResource Gesture}" ToolTip="Giữ chuột trái để giữ điểm chạm. Dùng được cả khi chưa bật xoay góc nhìn." AutomationProperties.Name="Chuột trái">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M4,10 A8,8 0 0 1 20,10 V14 A8,8 0 0 1 4,14 Z M12,2 V11 H4 M8,6 V8"/>
+                <TextBlock Text="Chuột trái" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="MouseRight" Style="{StaticResource Gesture}" ToolTip="Giữ chuột phải để chạm tại vị trí này. Khi bật bố cục, nút này thay cho thao tác Quay lại." AutomationProperties.Name="Chuột phải">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M4,10 A8,8 0 0 1 20,10 V14 A8,8 0 0 1 4,14 Z M12,2 V11 H20 M16,6 V8"/>
+                <TextBlock Text="Chuột phải" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="Camera" Style="{StaticResource Gesture}" ToolTip="Giữ các phím mũi tên để xoay góc nhìn. Chọn vòng tròn để chỉnh tốc độ." AutomationProperties.Name="Phím nhìn">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M2,12 Q12,-1 22,12 Q12,25 2,12 Z M16,12 A4,4 0 1 1 8,12 A4,4 0 1 1 16,12 Z"/>
+                <TextBlock Text="Phím nhìn" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="DoubleTap" Style="{StaticResource Gesture}" ToolTip="Bấm một lần để chạm hai lần. Chọn nhãn để chỉnh khoảng cách giữa hai lần chạm. Mặc định 110 ms." AutomationProperties.Name="Chạm đôi">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M10,5 A7,7 0 1 0 10,19 M10,9 A3,3 0 1 0 10,15 M14,9 C14,5 21,5 21,9 Q21,11 14,17 H21"/>
+                <TextBlock Text="Chạm đôi" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="Repeat" Style="{StaticResource Gesture}" ToolTip="Giữ phím để chạm liên tục. Chọn nhãn để chỉnh nhịp chạm, mặc định khoảng 9 lần mỗi giây." AutomationProperties.Name="Liên chạm">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M3,11 Q3,6 8,6 H20 M16,2 L20,6 16,10 M21,13 Q21,18 16,18 H4 M8,14 L4,18 8,22 M12,11 a1,1 0 1 0 .01,0"/>
+                <TextBlock Text="Liên chạm" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="LongPress" Style="{StaticResource Gesture}" ToolTip="Bấm một lần để giữ rồi tự nhả. Chọn nhãn để chỉnh thời gian giữ, mặc định 650 ms." AutomationProperties.Name="Nhấn lâu">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M12,5 A8,8 0 1 1 11.99,5 Z M12,9 V13 L15,15 M10,2 H14 M18,7 L20,5"/>
+                <TextBlock Text="Nhấn lâu" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="ToggleHold" Style="{StaticResource Gesture}" ToolTip="Bấm một lần để giữ điểm chạm. Bấm lần nữa để nhả hoặc đặt thời gian tự nhả." AutomationProperties.Name="Khóa giữ">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M6,10 H18 Q20,10 20,12 V19 Q20,21 18,21 H6 Q4,21 4,19 V12 Q4,10 6,10 Z M8,10 V7 A4,4 0 1 1 16,7 V10 M12,14 V17"/>
+                <TextBlock Text="Khóa giữ" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="ReleaseTap" Style="{StaticResource Gesture}" ToolTip="Thả phím hoặc nhả nút chuột để chạm một lần. Bạn có thể đặt độ trễ trước khi chạm." AutomationProperties.Name="Khi thả">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M4,15 V18 Q4,20 6,20 H18 Q20,20 20,18 V15 M12,15 V3 M6,9 L12,3 18,9"/>
+                <TextBlock Text="Khi thả" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="Burst" Style="{StaticResource Gesture}" ToolTip="Nhấn một lần để chạm theo chuỗi. Chỉnh khoảng cách và số lần chạm ngay cạnh nút." AutomationProperties.Name="Chuỗi chạm">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M2,9 V6 H22 V9 M4,14 a2,2 0 1 0 .01,0 M12,14 a2,2 0 1 0 .01,0 M20,14 a2,2 0 1 0 .01,0"/>
+                <TextBlock Text="Chuỗi chạm" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="Macro" Style="{StaticResource Gesture}" AutomationProperties.Name="Macro"
+                    ToolTip="Kéo vào game, gán phím rồi bấm hoặc kéo trên khung chiếu để ghi thao tác và khoảng nghỉ. Bấm lại phím để dừng phát.">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M12,2 A10,10 0 1 1 11.99,2 Z M12,8 A4,4 0 1 1 11.99,8 Z"/>
+                <TextBlock Text="Macro" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Tag="Script" Style="{StaticResource Gesture}" AutomationProperties.Name="Script"
+                    ToolTip="Gán phím rồi nhập lệnh tap, hold, swipe và wait. Xem trước vị trí trên khung chiếu. Bấm lại phím để dừng.">
+              <StackPanel>
+                <Path Style="{StaticResource Symbol}" Data="M7,7 L2,12 7,17 M17,7 L22,12 17,17 M14,3 L10,21"/>
+                <TextBlock Text="Script" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+        </StackPanel>
+        <Button Visibility="{Binding Visibility, ElementName=Editor}" IsEnabled="{Binding IsEnabled, ElementName=Editor}"
+                Click="ResetProfile" Style="{StaticResource Tool}" Foreground="{DynamicResource Danger}" Background="Transparent" Height="30" Margin="0,3,0,2">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7A7;" FontFamily="Segoe Fluent Icons" Margin="0,0,7,0"/><TextBlock Text="Đặt lại mặc định"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,8,0,0">
+      <UniformGrid Rows="1" Margin="-4,0">
+        <Button x:Name="Edit" AutomationProperties.Name="Lưu" Tag="Edit" Click="Command" Background="{DynamicResource Brand}" Foreground="White"
+                Padding="4,0" Margin="4,0" Height="40" FocusVisualStyle="{StaticResource RoundedFocus}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons" FontSize="15" Margin="0,0,7,0"/>
+            <TextBlock Text="Lưu"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="CancelEdits" AutomationProperties.Name="Hủy" Tag="RequestDiscard" Click="Command" Visibility="Collapsed"
+                ToolTip="Hủy chỉnh sửa sau khi xác nhận (Esc)" Background="{DynamicResource DangerSurface}" Foreground="{DynamicResource Danger}"
+                Padding="4,0" Margin="4,0" Height="40" FocusVisualStyle="{StaticResource RoundedFocus}">
+          <StackPanel Orientation="Horizontal">
+            <Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="{DynamicResource Danger}" StrokeThickness="1.65" StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock Text="Hủy"/>
+          </StackPanel>
+        </Button>
+      </UniformGrid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,12 @@
+# Android build outputs
+/build/
+/out/
+*.apk
+*.aab
+
+# Local signing material and machine-specific Android SDK settings
+*.jks
+*.keystore
+*.p12
+password.txt
+local.properties
